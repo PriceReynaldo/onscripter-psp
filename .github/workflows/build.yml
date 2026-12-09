@@ -16,6 +16,12 @@ jobs:
             apt-get update && apt-get install -y git ca-certificates
           fi
       - uses: actions/checkout@v4
+      - name: Force 4:3 aspect ratio
+        run: |
+          sed -i 's|#include <unistd.h>|#include <unistd.h>\n#include <stdlib.h>|' onscripter.cpp
+          sed -i 's|^    pspDiagInit();|    setenv("SDL_ASPECT_RATIO", "4:3", 1);\n    pspDiagInit();|' onscripter.cpp
+          echo "--- patched lines ---"
+          grep -n "SDL_ASPECT_RATIO" onscripter.cpp
       - name: Build
         run: make -f Makefile.PSP -j4 GAME_ID=NPJH00001 PSP_EBOOT_TITLE="Tsukihime"
       - name: Upload EBOOT
