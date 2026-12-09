@@ -16,17 +16,17 @@ jobs:
             apt-get update && apt-get install -y git ca-certificates
           fi
       - uses: actions/checkout@v4
-      - name: Force 4:3 aspect and engine scaling
+      - name: Patch aspect and disable 9/8 upscale
         run: |
           sed -i 's|#include <unistd.h>|#include <unistd.h>\n#include <stdlib.h>|' onscripter.cpp
           sed -i 's|^    pspDiagInit();|    setenv("SDL_ASPECT_RATIO", "4:3", 1);\n    pspDiagInit();|' onscripter.cpp
-          sed -i 's|screen_ratio2 \*= 8;|screen_ratio2 *= 16;|' ONScripterLabel.cpp
-          sed -i 's|screen_width  \* 9 / 8;|screen_width  * 9 / 16;|' ONScripterLabel.cpp
-          sed -i 's|screen_height \* 9 / 8;|screen_height * 9 / 16;|' ONScripterLabel.cpp
+          sed -i 's|screen_ratio1 \*= 9;|screen_ratio1 *= 1;|' ONScripterLabel.cpp
+          sed -i 's|screen_ratio2 \*= 8;|screen_ratio2 *= 1;|' ONScripterLabel.cpp
+          sed -i 's|screen_width   = screen_width  \* 9 / 8;|screen_width   = screen_width  * 1 / 1;|' ONScripterLabel.cpp
+          sed -i 's|screen_height  = screen_height \* 9 / 8;|screen_height  = screen_height * 1 / 1;|' ONScripterLabel.cpp
           echo "--- patched lines ---"
           grep -n "SDL_ASPECT_RATIO" onscripter.cpp
-          grep -n "screen_ratio2 \*= 16" ONScripterLabel.cpp
-          grep -n "9 / 16" ONScripterLabel.cpp
+          grep -n "screen_ratio" ONScripterLabel.cpp | head -20
       - name: Build
         run: make -f Makefile.PSP -j4 GAME_ID=NPJH00001 PSP_EBOOT_TITLE="Tsukihime"
       - name: Upload EBOOT
