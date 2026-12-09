@@ -7,6 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        game: [NPJH00001, NPJH00002, NPJH00003]
     container:
       image: pspdev/pspdev@sha256:b22811072ea0721d7f6c666a5a279b6def2b0cd95892b819d9570f8ffc4452c0
     steps:
@@ -28,13 +31,10 @@ jobs:
           echo "--- patched ---"
           grep -n "SDL_ASPECT_RATIO" onscripter.cpp
           grep -n "screen_ratio2 = 1;" ScriptParser.cpp
-          grep -n "screen_ratio1 \*= 1" ONScripterLabel.cpp
-      - name: Build
-        run: make -f Makefile.PSP -j4 GAME_ID=NPJH00001 PSP_EBOOT_TITLE="Tsukihime"
-      - name: Upload EBOOT
+      - name: Build ${{ matrix.game }}
+        run: make -f Makefile.PSP -j4 GAME_ID=${{ matrix.game }} PSP_EBOOT_TITLE="Tsukihime"
+      - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: EBOOT-PBP
-          path: |
-            EBOOT.PBP
-            onscripter.elf
+          name: EBOOT-${{ matrix.game }}
+          path: EBOOT.PBP
