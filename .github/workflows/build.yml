@@ -1,0 +1,27 @@
+name: Build PSP EBOOT
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: pspdev/pspdev@sha256:b22811072ea0721d7f6c666a5a279b6def2b0cd95892b819d9570f8ffc4452c0
+    steps:
+      - name: Install git
+        run: |
+          if command -v apt-get >/dev/null 2>&1; then
+            apt-get update && apt-get install -y git ca-certificates
+          fi
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make -f Makefile.PSP -j4 GAME_ID=NPJH00001 PSP_EBOOT_TITLE="Tsukihime"
+      - name: Upload EBOOT
+        uses: actions/upload-artifact@v4
+        with:
+          name: EBOOT-PBP
+          path: |
+            EBOOT.PBP
+            onscripter.elf
