@@ -43,6 +43,50 @@
 #define MESSAGE_NO "\xB7\xF1"
 #endif
 
+// Dim a rectangle of the RGB565 accumulation surface so menu text stays readable
+// over bright backgrounds. strength 0..255 (255 = fully black).
+static void darkenMenuArea(SDL_Surface *s, int x, int y, int w, int h, int strength)
+{
+    if (!s || w <= 0 || h <= 0) return;
+    int x0 = x < 0 ? 0 : x;
+    int y0 = y < 0 ? 0 : y;
+    int x1 = x + w > s->w ? s->w : x + w;
+    int y1 = y + h > s->h ? s->h : y + h;
+    if (x1 <= x0 || y1 <= y0) return;
+
+    const int keep = 255 - (strength < 0 ? 0 : (strength > 255 ? 255 : strength));
+    SDL_LockSurface(s);
+    int bpp = s->format->BytesPerPixel;
+    for (int yy = y0; yy < y1; ++yy) {
+        Uint8 *row = (Uint8 *)s->pixels + yy * s->pitch;
+        if (bpp == 2) {
+            Uint16 *p = (Uint16 *)(row + x0 * 2);
+            for (int xx = x0; xx < x1; ++xx, ++p) {
+                Uint16 v = *p;
+                Uint16 r = (v >> 11) & 0x1F;
+                Uint16 g = (v >> 5) & 0x3F;
+                Uint16 b = v & 0x1F;
+                r = (Uint16)((r * keep) >> 8);
+                g = (Uint16)((g * keep) >> 8);
+                b = (Uint16)((b * keep) >> 8);
+                *p = (Uint16)((r << 11) | (g << 5) | b);
+            }
+        }
+    }
+    SDL_UnlockSurface(s);
+}
+
+// Convenience: dim the whole menu box described by menu_font.
+static void darkenMenuFont(SDL_Surface *s, FontInfo &f, int pad, int strength)
+{
+    darkenMenuArea(s,
+                   f.top_xy[0] - pad,
+                   f.top_xy[1] - pad,
+                   f.num_xy[0] * f.pitch_xy[0] + pad * 2,
+                   f.num_xy[1] * f.pitch_xy[1] + pad * 2,
+                   strength);
+}
+
 void ONScripterLabel::enterSystemCall()
 {
     shelter_button_link = root_button_link.next;
@@ -190,6 +234,8 @@ void ONScripterLabel::executeSystemMenu()
         menu_font.setXY( (menu_font.num_xy[0] - rmenu_link_width) / 2,
                          (menu_font.num_xy[1] - rmenu_link_num) / 2 );
 
+        darkenMenuFont( accumulation_surface, menu_font, 12, 168 );
+
         link = root_rmenu_link.next;
         while( link ){
             ButtonLink *button = getSelectableSentence( link->label, &menu_font, false );
@@ -300,6 +346,7 @@ void ONScripterLabel::executeSystemLoad()
         menu_font.top_xy[0] = (screen_width * screen_ratio2 / screen_ratio1 - menu_font.num_xy[0] * menu_font.pitch_xy[0]) / 2;
         menu_font.top_xy[1] = (screen_height * screen_ratio2 / screen_ratio1  - menu_font.num_xy[1] * menu_font.pitch_xy[1]) / 2;
         menu_font.setXY( (menu_font.num_xy[0] - strlen( load_menu_name ) / 2) / 2, 0 );
+        darkenMenuFont( accumulation_surface, menu_font, 12, 168 );
         uchar3 color = {0xff, 0xff, 0xff};
         drawString( load_menu_name, color, &menu_font, true, accumulation_surface, NULL, &text_info );
         menu_font.newLine();
@@ -371,6 +418,7 @@ void ONScripterLabel::executeSystemSave()
         menu_font.top_xy[0] = (screen_width * screen_ratio2 / screen_ratio1 - menu_font.num_xy[0] * menu_font.pitch_xy[0]) / 2;
         menu_font.top_xy[1] = (screen_height * screen_ratio2 / screen_ratio1  - menu_font.num_xy[1] * menu_font.pitch_xy[1]) / 2;
         menu_font.setXY((menu_font.num_xy[0] - strlen( save_menu_name ) / 2 ) / 2, 0);
+        darkenMenuFont( accumulation_surface, menu_font, 12, 168 );
         uchar3 color = {0xff, 0xff, 0xff};
         drawString( save_menu_name, color, &menu_font, true, accumulation_surface, NULL, &text_info );
         menu_font.newLine();
@@ -501,6 +549,7 @@ void ONScripterLabel::executeSystemYesNo()
         menu_font.top_xy[0] = (screen_width * screen_ratio2 / screen_ratio1 - menu_font.num_xy[0] * menu_font.pitch_xy[0]) / 2;
         menu_font.top_xy[1] = (screen_height * screen_ratio2 / screen_ratio1  - menu_font.num_xy[1] * menu_font.pitch_xy[1]) / 2;
         menu_font.setXY(0, 0);
+        darkenMenuFont( accumulation_surface, menu_font, 12, 168 );
         uchar3 color = {0xff, 0xff, 0xff};
         drawString( name, color, &menu_font, true, accumulation_surface, NULL, &text_info );
 
