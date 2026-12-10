@@ -9,7 +9,16 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        game: [NPJH00001, NPJH00002, NPJH00003]
+        include:
+          - game: NPJH00001
+            title: 月姬
+            icon: icon-tsukihime.png
+          - game: NPJH00002
+            title: 歌月十夜
+            icon: ""
+          - game: NPJH00003
+            title: 月姬 Plus+Disc
+            icon: ""
     container:
       image: pspdev/pspdev@sha256:b22811072ea0721d7f6c666a5a279b6def2b0cd95892b819d9570f8ffc4452c0
     steps:
@@ -32,7 +41,13 @@ jobs:
           grep -n "SDL_ASPECT_RATIO" onscripter.cpp
           grep -n "screen_ratio2 = 1;" ScriptParser.cpp
       - name: Build ${{ matrix.game }}
-        run: make -f Makefile.PSP -j4 GAME_ID=${{ matrix.game }} PSP_EBOOT_TITLE="Tsukihime"
+        run: |
+          ICON_ARG=""
+          if [ -n "${{ matrix.icon }}" ] && [ -f "${{ matrix.icon }}" ]; then
+            ICON_ARG="PSP_EBOOT_ICON=${{ matrix.icon }}"
+            echo "using icon: ${{ matrix.icon }}"
+          fi
+          make -f Makefile.PSP -j4 GAME_ID=${{ matrix.game }} PSP_EBOOT_TITLE="${{ matrix.title }}" $ICON_ARG
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
