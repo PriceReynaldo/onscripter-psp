@@ -24,6 +24,10 @@
 #include "ONScripterLabel.h"
 #ifdef PSP
 #include "PSPSavedata.h"
+#include "PSPDiagnostic.h"
+#define SAVE_LOG(...) pspDiagLog(__VA_ARGS__)
+#else
+#define SAVE_LOG(...) do {} while (0)
 #endif
 
 #if defined(LINUX) || defined(MACOSX)
@@ -228,8 +232,8 @@ int ONScripterLabel::loadSaveFile( int no )
         for ( j=0, k=0 ; j<num_xy[0] * num_xy[1] ; j++ ){
             ch1 = readChar();
             ch2 = readChar();
-            if ( ch1 == ((char*)"�@")[0] &&
-                 ch2 == ((char*)"�@")[1] ){
+            if ( ch1 == ((char*)"\xA1\xA1")[0] &&
+                 ch2 == ((char*)"\xA1\xA1")[1] ){
                 k += 2;
             }
             else{
@@ -520,30 +524,39 @@ void ONScripterLabel::saveMagicNumber( bool output_flag )
 
 int ONScripterLabel::saveSaveFile( int no )
 {
+    SAVE_LOG("SAVE begin no=%d saveon=%d internal=%d", no, saveon_flag, internal_saveon_flag);
     // make save data structure on memory
-    if (no < 0 || saveon_flag && internal_saveon_flag){
+    if (no < 0 || (saveon_flag && internal_saveon_flag)){
         file_io_buf_ptr = 0;
         saveMagicNumber( false );
         saveSaveFile2( false );
+        SAVE_LOG("SAVE measure len=%u", (unsigned int)file_io_buf_ptr);
         allocFileIOBuf();
         saveMagicNumber( true );
         saveSaveFile2( true );
         save_data_len = file_io_buf_ptr;
-        memcpy(save_data_buf, file_io_buf, save_data_len);
+        if (save_data_buf && save_data_len) memcpy(save_data_buf, file_io_buf, save_data_len);
+        SAVE_LOG("SAVE struct len=%u", (unsigned int)save_data_len);
     }
     
     if ( no >= 0 ){
+        SAVE_LOG("SAVE saveAll enter");
         saveAll();
+        SAVE_LOG("SAVE saveAll done");
 
         char filename[16];
         sprintf( filename, "save%d.dat", no );
         
-        memcpy(file_io_buf, save_data_buf, save_data_len);
+        if (save_data_buf && save_data_len) memcpy(file_io_buf, save_data_buf, save_data_len);
         file_io_buf_ptr = save_data_len;
-        if (saveFileIOBuf( filename )){
+        SAVE_LOG("SAVE write %s len=%u", filename, (unsigned int)save_data_len);
+        int write_rc = saveFileIOBuf( filename );
+        if (write_rc){
+            SAVE_LOG("SAVE write FAILED rc=%d", write_rc);
             fprintf( stderr, "can't open save file %s for writing\n", filename );
             return -1;
         }
+        SAVE_LOG("SAVE write OK");
 
 #ifndef PSP
         size_t magic_len = strlen(SAVEFILE_MAGIC_NUMBER)+2;

@@ -29,9 +29,9 @@
 #define VERSION_STR1 "ONScripter"
 #define VERSION_STR2 "Copyright (C) 2001-2006 Studio O.G.A. All Rights Reserved."
 
-#define DEFAULT_SAVE_MENU_NAME "���Z�[�u��"
-#define DEFAULT_LOAD_MENU_NAME "�����[�h��"
-#define DEFAULT_SAVE_ITEM_NAME "������"
+#define DEFAULT_SAVE_MENU_NAME "\xB1\xA3\xB4\xE6"
+#define DEFAULT_LOAD_MENU_NAME "\xB6\xC1\xC8\xA1"
+#define DEFAULT_SAVE_ITEM_NAME "\xB4\xE6\xB5\xB5"
 
 #define DEFAULT_TEXT_SPEED_LOW    40
 #define DEFAULT_TEXT_SPEED_MIDDLE 20
@@ -544,8 +544,19 @@ int ScriptParser::saveFileIOBuf( const char *filename, int offset )
 
 int ScriptParser::loadFileIOBuf( const char *filename )
 {
-    FILE *fp;
-    if ( (fp = fopen( filename, "rb" )) == NULL )
+    FILE *fp = NULL;
+#ifdef PSP
+    {
+        char mapped_path[512];
+        int mapped = onsPspSavePath(archive_path, filename, mapped_path, sizeof mapped_path);
+        if (mapped > 0){
+            fp = onsPspRead(mapped_path);
+            if (fp == NULL) return -1;
+        }
+        else if (mapped < 0) return -1;
+    }
+#endif
+    if ( fp == NULL && (fp = fopen( filename, "rb" )) == NULL )
         return -1;
     
     fseek(fp, 0, SEEK_END);
@@ -722,7 +733,6 @@ void ScriptParser::writeLog( ScriptHandler::LogInfo &info )
 
     if (saveFileIOBuf( info.filename )){
         fprintf( stderr, "can't write %s\n", info.filename );
-        exit( -1 );
     }
 }
 

@@ -84,12 +84,17 @@ static int onsPspPrepare(const char *archive,const char *path,bool refreshMetada
  const char *suffix=folder+9;if(strcmp(suffix,"CFG") && !(strlen(suffix)==2 && suffix[0]=='0' && suffix[1]>='1' && suffix[1]<='8'))return -1;
  strcpy(root,dir);*strrchr(root,'/')=0;
  if(onsPspMkdir(root)!=0 || onsPspMkdir(dir)!=0)return -1;
- snprintf(source,sizeof source,"%sui/savedata/%s.SFO",archive,suffix);snprintf(dest,sizeof dest,"%s/PARAM.SFO",dir);
+ // XMB metadata is cosmetic: a missing template must not block writing the save.
+ char base[512];if(!archive || !archive[0]){if(!getcwd(base,sizeof base))base[0]=0;}else snprintf(base,sizeof base,"%s",archive);
+ size_t bl=strlen(base);if(bl && base[bl-1]!='/' && bl+1<sizeof base){base[bl]='/';base[bl+1]=0;}
+ snprintf(source,sizeof source,"%sui/savedata/%s.SFO",base,suffix);snprintf(dest,sizeof dest,"%s/PARAM.SFO",dir);
  FILE *existing=refreshMetadata ? 0 : ::fopen(dest,"rb");
- if(existing)fclose(existing);else if(onsPspInstall(source,dest)!=0)return -1;
- snprintf(source,sizeof source,"%sui/savedata/%s",archive,!strcmp(suffix,"CFG")?"ICON_SYSTEM.PNG":"ICON0.PNG");snprintf(dest,sizeof dest,"%s/ICON0.PNG",dir);
- if(onsPspInstall(source,dest)!=0)return -1;
- snprintf(source,sizeof source,"%sui/savedata/PIC1.PNG",archive);snprintf(dest,sizeof dest,"%s/PIC1.PNG",dir);
- return onsPspInstall(source,dest,512*1024);
+ if(existing)fclose(existing);else (void)onsPspInstall(source,dest);
+ snprintf(source,sizeof source,"%sui/savedata/%s",base,!strcmp(suffix,"CFG")?"ICON_SYSTEM.PNG":"ICON0.PNG");
+ snprintf(dest,sizeof dest,"%s/ICON0.PNG",dir);
+ (void)onsPspInstall(source,dest);
+ snprintf(source,sizeof source,"%sui/savedata/PIC1.PNG",base);snprintf(dest,sizeof dest,"%s/PIC1.PNG",dir);
+ (void)onsPspInstall(source,dest,512*1024);
+ return 0;
 }
 #endif

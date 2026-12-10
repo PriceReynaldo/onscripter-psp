@@ -33,14 +33,14 @@
 #define MESSAGE_YES "Yes"
 #define MESSAGE_NO "No"
 #else
-#define MESSAGE_SAVE_EXIST "%s%s　%s月%s日%s時%s分"
-#define MESSAGE_SAVE_EMPTY "%s%s　－－－－－－－－－－－－"
-#define MESSAGE_SAVE_CONFIRM "%s%sにセーブします。よろしいですか？"
-#define MESSAGE_LOAD_CONFIRM "%s%sをロードします。よろしいですか？"
-#define MESSAGE_RESET_CONFIRM "リセットします。よろしいですか？"
-#define MESSAGE_END_CONFIRM "終了します。よろしいですか？"
-#define MESSAGE_YES "はい"
-#define MESSAGE_NO "いいえ"
+#define MESSAGE_SAVE_EXIST "\x25\x73\x25\x73\x20\x20\x25\x73\xD4\xC2\x25\x73\xC8\xD5\x20\x25\x73\x3A\x25\x73"
+#define MESSAGE_SAVE_EMPTY "\x25\x73\x25\x73\x20\x20\x2D\x2D\x2D\x2D\x2D\x2D\x2D\x2D\x2D\x2D\x2D\x2D"
+#define MESSAGE_SAVE_CONFIRM "\x25\x73\x25\x73\x20\xBD\xAB\xB1\xA3\xB4\xE6\xA1\xA3\xC8\xB7\xB6\xA8\xC2\xF0\xA3\xBF"
+#define MESSAGE_LOAD_CONFIRM "\x25\x73\x25\x73\x20\xBD\xAB\xB6\xC1\xC8\xA1\xA1\xA3\xC8\xB7\xB6\xA8\xC2\xF0\xA3\xBF"
+#define MESSAGE_RESET_CONFIRM "\xD6\xD8\xD6\xC3\xD3\xCE\xCF\xB7\xA1\xA3\xC8\xB7\xB6\xA8\xC2\xF0\xA3\xBF"
+#define MESSAGE_END_CONFIRM "\xCD\xCB\xB3\xF6\xD3\xCE\xCF\xB7\xA1\xA3\xC8\xB7\xB6\xA8\xC2\xF0\xA3\xBF"
+#define MESSAGE_YES "\xCA\xC7"
+#define MESSAGE_NO "\xB7\xF1"
 #endif
 
 void ONScripterLabel::enterSystemCall()
